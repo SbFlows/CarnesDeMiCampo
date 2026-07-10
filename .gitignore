@@ -24,3 +24,7 @@ dist-ssr
 *.sln
 *.sw?
 .claude/
+
+# Claude Code — contexto local
+docs/PENDIENTES.md
+docs/SOP.md
