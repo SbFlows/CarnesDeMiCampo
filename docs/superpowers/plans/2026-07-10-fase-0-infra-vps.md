@@ -33,21 +33,9 @@
 
 **Files:** ninguno en este repo (infra en el VPS).
 
-- [ ] **Step 1: Confirmar la red y el Caddyfile (solo lectura)**
+- [x] **Step 1: Confirmar la red y el Caddyfile (solo lectura)** — ✅ red `n8n_default` contiene `n8n-caddy-1` + `n8n-n8n-1`; Caddyfile con los 3 sitios `*.sbflows.com`. El vhost de CDMC se agrega en Fase 1.
 
-Run:
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'docker network inspect n8n_default --format "{{.Name}}: {{range .Containers}}{{.Name}} {{end}}"; echo "---"; cat /opt/n8n/Caddyfile'
-```
-Expected: la red `n8n_default` existe y contiene `n8n-caddy-1` y `n8n-n8n-1`; el Caddyfile tiene los 3 sitios actuales. **No modificar todavía** — el vhost de CDMC se agrega en Fase 1 (Task 6) cuando exista el contenedor `cdmc-app`.
-
-- [ ] **Step 2: Backup del Caddyfile antes de cualquier edición futura**
-
-Run:
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'cp -n /opt/n8n/Caddyfile /opt/n8n/Caddyfile.pre-cdmc.bak && ls -la /opt/n8n/Caddyfile*'
-```
-Expected: existe `Caddyfile.pre-cdmc.bak`. (Red de seguridad para revertir el vhost si algo sale mal.)
+- [x] **Step 2: Backup del Caddyfile** — ✅ `/opt/n8n/Caddyfile.pre-cdmc.bak` creado.
 
 - [ ] **Step 3 [FRANCO]: DNS del subdominio de staging**
 
@@ -65,13 +53,9 @@ Expected: `187.127.32.55`. (Necesario para que el deploy de Fase 1 obtenga HTTPS
 
 En backblaze.com: bucket privado `liniersw-cdmc-backups` + Application Key restringida a ese bucket. Anotar `keyID`, `applicationKey`, endpoint S3 (`s3.<region>.backblazeb2.com`).
 
-- [ ] **Step 2: Instalar y configurar rclone en el VPS**
+- [ ] **Step 2: Configurar rclone en el VPS** (binario **ya instalado**: rclone v1.74.4)
 
-Run:
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'curl -s https://rclone.org/install.sh | bash && rclone version | head -1'
-```
-Luego configurar el remote `b2` (no-interactivo, con los datos del Step 1):
+Configurar el remote `b2` (no-interactivo, con los datos del Step 1):
 ```bash
 ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'rclone config create b2 s3 provider=Other access_key_id=<keyID> secret_access_key=<applicationKey> endpoint=s3.<region>.backblazeb2.com'
 ```
