@@ -2,134 +2,122 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Dejar el VPS Hostinger (id 1782202, IP 187.127.32.55, Ubuntu 24.04, Campinas-BR) operativo como plataforma multi-cliente: Dokploy + PostgreSQL 17 + backups a Backblaze B2, con snapshot de seguridad y firewall.
+**Goal:** Dejar el VPS Hostinger (id 1782202, IP 187.127.32.55, Ubuntu 24.04, Campinas-BR) listo para alojar CDMC (y futuros clientes) **reutilizando el stack Caddy existente** como reverse-proxy compartido, sin tocar el n8n en producción.
 
-**Architecture:** Dokploy (panel self-host sobre Docker) gestiona apps y bases de datos como stacks aislados. Postgres corre como servicio de Dokploy en red interna. Los backups salen por `pg_dump` programado hacia un bucket S3-compatible de B2.
+**Architecture (DECISIÓN: Opción A — Caddy compartido, sin Dokploy):** El VPS ya corre `n8n` + `Caddy` (proyecto compose en `/opt/n8n/`, red `n8n_default`) sirviendo `*.sbflows.com` en 80/443. En vez de instalar un segundo panel/proxy (Dokploy quería 80/443 y chocaba), cada sitio nuevo corre como su propio stack Docker Compose unido a la red `n8n_default`, y se le agrega un vhost al `/opt/n8n/Caddyfile`. Backups por cron (`pg_dump | gzip` + `rclone` a Backblaze B2).
 
-**Tech Stack:** Dokploy (última estable), Docker, PostgreSQL 17, Backblaze B2, Hostinger API (vía MCP `hostinger-vps`).
+**Tech Stack:** Docker Compose, Caddy 2 (existente), PostgreSQL 17 (por sitio), rclone, Backblaze B2, Hostinger API (MCP `hostinger-vps`).
 
 **Spec:** `docs/superpowers/specs/2026-07-10-rediseno-cdmc-design.md` §2
 
-**Nota de ejecución:** varios pasos usan el MCP de Hostinger (disponible en esta sesión) y otros requieren acción manual de Franco (crear cuentas). Los pasos manuales están marcados **[FRANCO]**.
+**Estado del VPS verificado (2026-07-10):** SSH root funciona con `~/.ssh/id_hostinger` (clave ya registrada/adjunta). Disco 5.1 GB / 96 GB. RAM 8 GB (~1 GB en uso). Corriendo: `n8n-caddy-1` (Caddy plano, Caddyfile en `/opt/n8n/Caddyfile`) + `n8n-n8n-1`. Sitios Caddy actuales: `n8n.sbflows.com`, `demo.sbflows.com`, `terrandes.sbflows.com`.
+
+**Comando SSH base:** `ssh -i ~/.ssh/id_hostinger -o BatchMode=yes -o StrictHostKeyChecking=accept-new root@187.127.32.55 '<cmd>'`
+
+**[FRANCO]** = paso que requiere acción manual de una persona (cuenta/navegador).
 
 ---
 
-### Task 1: Acceso SSH y snapshot de seguridad
+### Task 1: SSH + snapshot de seguridad — ✅ COMPLETADO
 
-**Files:** ninguno (infra).
+- [x] SSH root operativo con `~/.ssh/id_hostinger` (no hizo falta crear clave nueva; ya estaba registrada como "HP Franco Key" y adjunta).
+- [x] Snapshot de rollback creado: **id 299330**, `created_at` 2026-07-10T21:23Z, `restore_time` 1800. (Hostinger guarda UNO solo; el anterior era nulo.)
 
-- [ ] **Step 1: Verificar/crear clave SSH local**
+### Task 2: Firewall Hostinger — ✅ COMPLETADO
 
-Run: `ls ~/.ssh/id_ed25519.pub || ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "karim-liniersWebs"`
-Expected: existe `~/.ssh/id_ed25519.pub`
+- [x] Firewall `liniersWebs-base` (**id 326479**) creado, activado y **sincronizado** (`is_synced: true`).
+- [x] Reglas de entrada: TCP 22, 80, 443 (accept, any). Resto default-deny. (La regla temporal de 3000 para Dokploy se eliminó — ya no aplica.)
+- [x] Verificado post-sync: SSH vivo, 80/443 abiertos (n8n intacto), 3000 bloqueado. Confirmado que los únicos puertos expuestos al exterior son 22/80/443 (`ss -tlnp`); UFW inactivo.
 
-- [ ] **Step 2: Registrar la clave en Hostinger (MCP)**
+### Task 3: Preparar el patrón de proxy compartido
 
-Llamar `mcp__hostinger-vps__VPS_createPublicKeyV1` con `{ name: "karim-liniersWebs", key: "<contenido de ~/.ssh/id_ed25519.pub>" }`.
-Expected: respuesta con `id` de la clave. Anotar el id.
+**Files:** ninguno en este repo (infra en el VPS).
 
-- [ ] **Step 3: Adjuntar la clave al VPS (MCP)**
+- [ ] **Step 1: Confirmar la red y el Caddyfile (solo lectura)**
 
-Llamar `mcp__hostinger-vps__VPS_attachPublicKeyV1` con `{ virtualMachineId: 1782202, ids: [<id del paso 2>] }`.
-Expected: action `state: success` (verificar con `VPS_getActionsV1` si queda pendiente).
-
-- [ ] **Step 4: Verificar acceso SSH**
-
-Run: `ssh -o StrictHostKeyChecking=accept-new root@187.127.32.55 'uname -a && free -h && df -h /'`
-Expected: kernel Ubuntu 24.04, ~8 GB RAM, ~100 GB disco. Si falla el login con key, usar `VPS_setRootPasswordV1` como fallback y depurar.
-
-- [ ] **Step 5: Snapshot previo a todo cambio (MCP)**
-
-Llamar `mcp__hostinger-vps__VPS_createSnapshotV1` con `{ virtualMachineId: 1782202 }`.
-**Ojo:** Hostinger guarda UN solo snapshot — este pisa cualquier anterior. Confirmar con `VPS_getSnapshotV1` que `created_at` es de hoy.
-
-### Task 2: Firewall
-
-**Files:** ninguno (infra).
-
-- [ ] **Step 1: Crear firewall (MCP)**
-
-`mcp__hostinger-vps__VPS_createNewFirewallV1` con `{ name: "liniersWebs-base" }`. Anotar `id`.
-
-- [ ] **Step 2: Reglas de entrada (MCP)**
-
-Llamar `mcp__hostinger-vps__VPS_createFirewallRuleV1` 4 veces con `firewallId` del paso 1:
-1. `{ protocol: "TCP", port: "22", source: "any", source_detail: "any" }` (SSH)
-2. `{ protocol: "TCP", port: "80", source: "any", source_detail: "any" }` (HTTP)
-3. `{ protocol: "TCP", port: "443", source: "any", source_detail: "any" }` (HTTPS)
-4. `{ protocol: "TCP", port: "3000", source: "any", source_detail: "any" }` (UI Dokploy — se cierra en el Step 4 de la Task 3 cuando la UI quede detrás de dominio)
-
-- [ ] **Step 3: Activar firewall en el VPS (MCP)**
-
-`mcp__hostinger-vps__VPS_activateFirewallV1` con `{ firewallId: <id>, virtualMachineId: 1782202 }`.
-Expected: `VPS_getFirewallDetailsV1` muestra el firewall `synced` y adjunto. Verificar que SSH sigue funcionando ANTES de cerrar la sesión actual.
-
-### Task 3: Instalar Dokploy
-
-**Files:** ninguno (infra).
-
-- [ ] **Step 1: Actualizar el sistema e instalar**
-
-Run (por SSH):
+Run:
 ```bash
-apt-get update && apt-get upgrade -y
-curl -sSL https://dokploy.com/install.sh | sh
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'docker network inspect n8n_default --format "{{.Name}}: {{range .Containers}}{{.Name}} {{end}}"; echo "---"; cat /opt/n8n/Caddyfile'
 ```
-Expected: al final imprime la URL de acceso `http://187.127.32.55:3000`. Verifica que Docker y los contenedores `dokploy` estén corriendo: `docker ps` → contenedores `dokploy`, `dokploy-postgres`, `dokploy-redis`, `dokploy-traefik`.
+Expected: la red `n8n_default` existe y contiene `n8n-caddy-1` y `n8n-n8n-1`; el Caddyfile tiene los 3 sitios actuales. **No modificar todavía** — el vhost de CDMC se agrega en Fase 1 (Task 6) cuando exista el contenedor `cdmc-app`.
 
-- [ ] **Step 2 [FRANCO]: Crear cuenta admin de Dokploy**
+- [ ] **Step 2: Backup del Caddyfile antes de cualquier edición futura**
 
-Abrir `http://187.127.32.55:3000`, registrar el usuario admin (email de Franco + password fuerte). Guardar credenciales en el gestor de contraseñas.
-
-- [ ] **Step 3 [FRANCO]: Dominio para el panel (opcional pero recomendado)**
-
-En Dokploy → Settings → Server → asignar un dominio propio al panel (ej. `deploy.<dominio-de-karim>`) con certificado Let's Encrypt, apuntando un registro A a `187.127.32.55`. Si todavía no hay dominio propio, saltear — queda por IP:3000.
-
-- [ ] **Step 4: Cerrar el puerto 3000 (solo si se hizo el Step 3)**
-
-`mcp__hostinger-vps__VPS_deleteFirewallRuleV1` con la regla del puerto 3000 y `VPS_syncFirewallV1`. Verificar que el panel responde por el dominio con HTTPS.
-
-### Task 4: PostgreSQL 17 para CDMC
-
-**Files:** ninguno (infra).
-
-- [ ] **Step 1: Crear proyecto y base**
-
-En Dokploy (UI o API): Project `cdmc` → Create Service → Database → PostgreSQL, imagen `postgres:17`, database `cdmc`, user `cdmc`, password generada (guardar). **No** habilitar puerto externo (la app llega por red interna Docker).
-
-- [ ] **Step 2: Verificar conexión desde dentro del VPS**
-
-Run (por SSH):
+Run:
 ```bash
-docker ps --format '{{.Names}}' | grep -i cdmc   # nombre real del contenedor
-docker exec -it <contenedor-postgres-cdmc> psql -U cdmc -d cdmc -c 'select version();'
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'cp -n /opt/n8n/Caddyfile /opt/n8n/Caddyfile.pre-cdmc.bak && ls -la /opt/n8n/Caddyfile*'
 ```
-Expected: `PostgreSQL 17.x`. Anotar el hostname interno del servicio (Dokploy lo muestra en la pestaña del servicio, formato `<proyecto>-<servicio>-<hash>`), se usa en `DATABASE_URL` de la Fase 1.
+Expected: existe `Caddyfile.pre-cdmc.bak`. (Red de seguridad para revertir el vhost si algo sale mal.)
 
-### Task 5: Backups a Backblaze B2
+- [ ] **Step 3 [FRANCO]: DNS del subdominio de staging**
 
-**Files:** ninguno (infra).
-
-- [ ] **Step 1 [FRANCO]: Crear cuenta/bucket B2**
-
-En backblaze.com: bucket privado `liniersw-cdmc-backups` + Application Key con acceso solo a ese bucket. Anotar: `keyID`, `applicationKey`, endpoint S3 (formato `s3.<region>.backblazeb2.com`) y nombre del bucket.
-
-- [ ] **Step 2: Configurar destino S3 en Dokploy**
-
-Dokploy → Settings → S3 Destinations → Add: nombre `b2-cdmc`, Access Key = keyID, Secret Key = applicationKey, Bucket = `liniersw-cdmc-backups`, Region = la del endpoint, Endpoint = `https://s3.<region>.backblazeb2.com`. Botón "Test connection" → OK.
-
-- [ ] **Step 3: Programar backup diario**
-
-En el servicio Postgres `cdmc` → Backups → Add: destino `b2-cdmc`, schedule `0 3 * * *` (03:00), prefix `pg/cdmc/`, retención 14. Guardar.
-
-- [ ] **Step 4: Backup manual + verificación de restore**
-
-Disparar "Backup now". Verificar en B2 que apareció `pg/cdmc/<timestamp>.sql.gz`. Descargarlo y probar restore local:
+En el panel donde se administra `sbflows.com` (el mismo que resuelve `n8n.sbflows.com` → 187.127.32.55), crear registro **A `cdmc.sbflows.com` → 187.127.32.55** (sin proxy naranja si fuera Cloudflare, para que Caddy pueda emitir el cert Let's Encrypt). Verificar:
 ```bash
-gunzip -c <archivo>.sql.gz | head -50   # dump válido con CREATE TABLE
+dig +short cdmc.sbflows.com
 ```
-Expected: SQL legible. (Restore completo se prueba en Fase 1 cuando haya schema real.)
+Expected: `187.127.32.55`. (Necesario para que el deploy de Fase 1 obtenga HTTPS.)
 
-- [ ] **Step 5: Registrar en SOP**
+### Task 4: Tooling de backups a Backblaze B2
 
-Agregar a `docs/SOP.md` del repo CarnesDeMiCampo: cómo restaurar un backup (2-3 líneas) y dónde viven las credenciales.
+**Files:** Create en el VPS: `/opt/cdmc/backup.sh`, entrada de cron. (Se versionará una copia en el repo `cdmc-web` como `ops/backup.sh` en Fase 1.)
+
+- [ ] **Step 1 [FRANCO]: Cuenta/bucket B2**
+
+En backblaze.com: bucket privado `liniersw-cdmc-backups` + Application Key restringida a ese bucket. Anotar `keyID`, `applicationKey`, endpoint S3 (`s3.<region>.backblazeb2.com`).
+
+- [ ] **Step 2: Instalar y configurar rclone en el VPS**
+
+Run:
+```bash
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'curl -s https://rclone.org/install.sh | bash && rclone version | head -1'
+```
+Luego configurar el remote `b2` (no-interactivo, con los datos del Step 1):
+```bash
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'rclone config create b2 s3 provider=Other access_key_id=<keyID> secret_access_key=<applicationKey> endpoint=s3.<region>.backblazeb2.com'
+```
+Verificar: `ssh ... 'rclone lsd b2:liniersw-cdmc-backups'` → sin error (bucket vacío OK).
+
+- [ ] **Step 3: Script de backup (parametrizado; se activa en Fase 1 cuando exista la DB)**
+
+`/opt/cdmc/backup.sh` (crear con heredoc por SSH):
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+STAMP=$(date +%Y%m%d-%H%M%S)
+OUT=/tmp/cdmc-$STAMP.sql.gz
+# el nombre del contenedor Postgres de CDMC se define en Fase 1 (docker-compose de /opt/cdmc)
+docker exec cdmc-db pg_dump -U cdmc cdmc | gzip > "$OUT"
+rclone copyto "$OUT" "b2:liniersw-cdmc-backups/pg/cdmc-$STAMP.sql.gz"
+rclone copy /opt/cdmc/uploads "b2:liniersw-cdmc-backups/uploads" --update
+rm -f "$OUT"
+# retención: borrar dumps de más de 14 días en B2
+rclone delete "b2:liniersw-cdmc-backups/pg" --min-age 14d
+echo "backup $STAMP OK"
+```
+```bash
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'mkdir -p /opt/cdmc && chmod +x /opt/cdmc/backup.sh'   # tras crear el archivo
+```
+
+- [ ] **Step 4: Programar cron diario (03:00)**
+
+Run:
+```bash
+ssh -i ~/.ssh/id_hostinger root@187.127.32.55 '(crontab -l 2>/dev/null; echo "0 3 * * * /opt/cdmc/backup.sh >> /var/log/cdmc-backup.log 2>&1") | crontab - && crontab -l'
+```
+Expected: la línea aparece en el crontab. **Nota:** el primer run real y la verificación de restore se hacen en Fase 1, cuando el contenedor `cdmc-db` exista (hasta entonces el script fallaría en el `docker exec` — está OK, es esperado).
+
+- [ ] **Step 5: Documentar en SOP**
+
+Agregar a `docs/SOP.md`: comando de restore (`gunzip -c dump.sql.gz | docker exec -i cdmc-db psql -U cdmc cdmc`) y dónde viven las credenciales B2.
+
+---
+
+## Criterio de cierre de Fase 0
+
+- [x] SSH + snapshot de rollback
+- [x] Firewall activo y sincronizado (22/80/443)
+- [ ] Patrón de proxy compartido confirmado + Caddyfile respaldado
+- [ ] `cdmc.sbflows.com` resolviendo a la IP (staging)
+- [ ] rclone + B2 + script de backup + cron listos (primer run se valida en Fase 1)
+
+**Gates que dependen de Franco:** cuenta Backblaze B2 (Task 4.1) y registro DNS `cdmc.sbflows.com` (Task 3.3).

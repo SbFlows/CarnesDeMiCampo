@@ -15,11 +15,13 @@
 ## 2. Infraestructura
 
 - **VPS Hostinger KVM 2** (id 1782202, 2 vCPU / 8 GB / 100 GB NVMe, Ubuntu 24.04, IP 187.127.32.55, datacenter Campinas-Brasil ~50 ms desde Mendoza). Uso **multi-cliente**: base para futuros sitios de liniersWebs.
-- **Dokploy** instalado por script oficial sobre el OS actual (NO recrear el VPS — el template 1092 borra el disco). Cada cliente = stack Docker aislado.
-- **Entornos:** `staging` (subdominio propio, `noindex`, para rondas de revisión) y `production`. Deploy automático por push a rama `staging` / `main`.
-- **PostgreSQL 17** en contenedor Dokploy. Backup diario `pg_dump` → **Backblaze B2** (S3-compatible) con retención automática desde Dokploy. Uploads replicados a B2 (rclone). Snapshot Hostinger antes de cambios grandes de infra. Upgrade a pgBackRest solo si la DB crece a varios GB.
+- **El VPS NO está vacío:** ya corre un stack productivo `n8n` + `Caddy` (proyecto compose en `/opt/n8n/`) que ocupa 80/443 y sirve `n8n.sbflows.com`, `demo.sbflows.com`, `terrandes.sbflows.com`. **Decisión (Opción A): no se instala Dokploy** — se reutiliza el **Caddy existente** como reverse-proxy compartido. Nada del n8n se toca.
+- **Patrón de despliegue:** cada sitio = su propio stack Docker Compose en `/opt/<cliente>/` (app + Postgres), unido a la red externa **`n8n_default`** para que Caddy lo alcance por nombre. Se agrega un bloque al `/opt/n8n/Caddyfile` (`<sub>.sbflows.com → reverse_proxy <cliente>-app:3000`) y `caddy reload`. HTTPS automático vía Let's Encrypt (igual que los demás). CDMC = `/opt/cdmc/`, contenedor `cdmc-app`.
+- **Entornos:** `staging` en **`cdmc.sbflows.com`** (con `noindex`, para rondas de revisión) y `production` (dominio del cliente). Deploy por script `git pull + docker compose up -d --build` (opcional: webhook de GitHub).
+- **PostgreSQL 17** en contenedor del stack CDMC (red interna, sin puerto expuesto). Backup diario por **cron**: `pg_dump | gzip` → **Backblaze B2** vía `rclone` (S3-compatible), retención por script. Uploads (dir del volumen) también sincronizados a B2 con `rclone`. Snapshot Hostinger antes de cambios grandes. Upgrade a pgBackRest solo si la DB crece a varios GB.
+- **Firewall Hostinger** `liniersWebs-base` (id 326479) activo y sincronizado: permite 22/80/443, resto default-deny. Verificado que los únicos puertos expuestos son esos tres.
 - **Cloudflare free** delante del dominio real en go-live: CDN (PoPs Bs As/Córdoba/Neuquén), TLS, DDoS, headers de geolocalización para analytics. **UptimeRobot** free para monitoreo.
-- **Go-live:** el dominio es del cliente (DonWeb), no se transfiere. Verificar/replicar registros **MX antes de tocar DNS**. Bajar TTL días antes; cutover = cambio de nameservers a Cloudflare → proxy al VPS. Cero downtime (staging y prod son el mismo deploy).
+- **Go-live:** el dominio es del cliente (DonWeb), no se transfiere. Verificar/replicar registros **MX antes de tocar DNS**. Bajar TTL días antes; cutover = apuntar el dominio a Cloudflare → proxy al VPS, y agregar su bloque al Caddyfile. Cero downtime (staging y prod son el mismo build).
 
 ## 3. Stack (versiones verificadas 2026-07-10)
 
