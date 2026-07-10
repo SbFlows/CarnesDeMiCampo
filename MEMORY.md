@@ -45,3 +45,10 @@ Bitacora del proyecto. Cada sesion se registra aqui con fecha, acciones realizad
 - react-hook-form v7.72.0 (estable)
 
 **Estado al cierre:** Herramientas configuradas. Pendiente scaffold del proyecto React+Vite y desarrollo de las 6 secciones de la landing.
+
+---
+
+## Sesion 3 - 2026-07-10
+**Objetivo:** Kick-off del proyecto real (presupuesto aprobado, cliente cerrado). Brainstorming + plan de desarrollo del rediseño según spec firmada: 6 sucursales con wa.me, catálogo por categorías sin precios, carrusel de ofertas 9:16 con panel, historia/proceso editable, SEO local, panel admin, módulo de estadísticas. Definir hosting (VPS Hostinger KVM 2 disponible: 2 vCPU / 8 GB RAM / 100 GB, Ubuntu 24.04, IP 187.127.32.55, MCPs Hostinger conectados).
+
+**Nota:** entre Sesion 2 y esta hubo desarrollo del prototipo fuera de bitácora (commits: integración Supabase + admin + carrito + landing v2, mapa con coords reales, responsive mobile). Prototipo aprobado como referencia visual en carnesdemicampo.vercel.app — se evoluciona, no se rediseña de cero.
