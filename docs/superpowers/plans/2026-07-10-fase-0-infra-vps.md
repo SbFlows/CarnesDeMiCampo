@@ -37,13 +37,7 @@
 
 - [x] **Step 2: Backup del Caddyfile** — ✅ `/opt/n8n/Caddyfile.pre-cdmc.bak` creado.
 
-- [ ] **Step 3 [FRANCO]: DNS del subdominio de staging**
-
-En el panel donde se administra `sbflows.com` (el mismo que resuelve `n8n.sbflows.com` → 187.127.32.55), crear registro **A `cdmc.sbflows.com` → 187.127.32.55** (sin proxy naranja si fuera Cloudflare, para que Caddy pueda emitir el cert Let's Encrypt). Verificar:
-```bash
-dig +short cdmc.sbflows.com
-```
-Expected: `187.127.32.55`. (Necesario para que el deploy de Fase 1 obtenga HTTPS.)
+- [x] **Step 3: DNS del subdominio de staging** — ✅ hecho por API (DNS de `sbflows.com` está en Hostinger, NS `solar/lunar.dns-parking.com`). Registro **A `cdmc.sbflows.com` → 187.127.32.55** (TTL 300) creado en modo append; verificado resolviendo, zona intacta.
 
 ### Task 4: Tooling de backups a Backblaze B2
 
@@ -101,7 +95,7 @@ Agregar a `docs/SOP.md`: comando de restore (`gunzip -c dump.sql.gz | docker exe
 - [x] SSH + snapshot de rollback
 - [x] Firewall activo y sincronizado (22/80/443)
 - [ ] Patrón de proxy compartido confirmado + Caddyfile respaldado
-- [ ] `cdmc.sbflows.com` resolviendo a la IP (staging)
+- [x] `cdmc.sbflows.com` resolviendo a la IP (staging) — creado por API
 - [ ] rclone + B2 + script de backup + cron listos (primer run se valida en Fase 1)
 
-**Gates que dependen de Franco:** cuenta Backblaze B2 (Task 4.1) y registro DNS `cdmc.sbflows.com` (Task 3.3).
+**Gate que depende de Franco:** cuenta Backblaze B2 (Task 4.1). *(El DNS ya se resolvió por API.)*
