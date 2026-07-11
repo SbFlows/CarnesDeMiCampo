@@ -39,54 +39,15 @@
 
 - [x] **Step 3: DNS del subdominio de staging** — ✅ hecho por API (DNS de `sbflows.com` está en Hostinger, NS `solar/lunar.dns-parking.com`). Registro **A `cdmc.sbflows.com` → 187.127.32.55** (TTL 300) creado en modo append; verificado resolviendo, zona intacta.
 
-### Task 4: Tooling de backups a Backblaze B2
+### Task 4: Tooling de backups a Backblaze B2 — ✅ COMPLETADO
 
-**Files:** Create en el VPS: `/opt/cdmc/backup.sh`, entrada de cron. (Se versionará una copia en el repo `cdmc-web` como `ops/backup.sh` en Fase 1.)
+**Files:** `/opt/cdmc/backup.sh` + cron en el VPS. (Copia del script en scratchpad; versionar en `cdmc-web` como `ops/backup.sh` en Fase 1.)
 
-- [ ] **Step 1 [FRANCO]: Cuenta/bucket B2**
-
-En backblaze.com: bucket privado `liniersw-cdmc-backups` + Application Key restringida a ese bucket. Anotar `keyID`, `applicationKey`, endpoint S3 (`s3.<region>.backblazeb2.com`).
-
-- [ ] **Step 2: Configurar rclone en el VPS** (binario **ya instalado**: rclone v1.74.4)
-
-Configurar el remote `b2` (no-interactivo, con los datos del Step 1):
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'rclone config create b2 s3 provider=Other access_key_id=<keyID> secret_access_key=<applicationKey> endpoint=s3.<region>.backblazeb2.com'
-```
-Verificar: `ssh ... 'rclone lsd b2:liniersw-cdmc-backups'` → sin error (bucket vacío OK).
-
-- [ ] **Step 3: Script de backup (parametrizado; se activa en Fase 1 cuando exista la DB)**
-
-`/opt/cdmc/backup.sh` (crear con heredoc por SSH):
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-STAMP=$(date +%Y%m%d-%H%M%S)
-OUT=/tmp/cdmc-$STAMP.sql.gz
-# el nombre del contenedor Postgres de CDMC se define en Fase 1 (docker-compose de /opt/cdmc)
-docker exec cdmc-db pg_dump -U cdmc cdmc | gzip > "$OUT"
-rclone copyto "$OUT" "b2:liniersw-cdmc-backups/pg/cdmc-$STAMP.sql.gz"
-rclone copy /opt/cdmc/uploads "b2:liniersw-cdmc-backups/uploads" --update
-rm -f "$OUT"
-# retención: borrar dumps de más de 14 días en B2
-rclone delete "b2:liniersw-cdmc-backups/pg" --min-age 14d
-echo "backup $STAMP OK"
-```
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 'mkdir -p /opt/cdmc && chmod +x /opt/cdmc/backup.sh'   # tras crear el archivo
-```
-
-- [ ] **Step 4: Programar cron diario (03:00)**
-
-Run:
-```bash
-ssh -i ~/.ssh/id_hostinger root@187.127.32.55 '(crontab -l 2>/dev/null; echo "0 3 * * * /opt/cdmc/backup.sh >> /var/log/cdmc-backup.log 2>&1") | crontab - && crontab -l'
-```
-Expected: la línea aparece en el crontab. **Nota:** el primer run real y la verificación de restore se hacen en Fase 1, cuando el contenedor `cdmc-db` exista (hasta entonces el script fallaría en el `docker exec` — está OK, es esperado).
-
-- [ ] **Step 5: Documentar en SOP**
-
-Agregar a `docs/SOP.md`: comando de restore (`gunzip -c dump.sql.gz | docker exec -i cdmc-db psql -U cdmc cdmc`) y dónde viven las credenciales B2.
+- [x] **Step 1: Cuenta/bucket B2** — ✅ bucket **`liniersw-cdmc-backups`** (Private, Encrypted, id `5e24e78921894be693fe011e`, endpoint `s3.us-east-005.backblazeb2.com`). Application Key `cdmc-backup` (keyID `005e47919b63e1e0000000001`) restringida a ese bucket, Read+Write. *(applicationKey en el gestor de Franco, no acá.)*
+- [x] **Step 2: rclone configurado** — remote `b2` (s3, provider Other, `no_check_bucket=true`). Verificado end-to-end: `lsd` OK + escritura/borrado real (`healthcheck.txt`) OK.
+- [x] **Step 3: Script de backup** — `/opt/cdmc/backup.sh` instalado (pg_dump|gzip → `b2:.../pg/`, uploads → `b2:.../uploads`, retención 14 días).
+- [x] **Step 4: Cron diario 03:00** — `0 3 * * * /opt/cdmc/backup.sh >> /var/log/cdmc-backup.log 2>&1` en crontab de root.
+- [ ] **Step 5: Primer run real + verificación de restore** — pendiente hasta Fase 1 (necesita el contenedor `cdmc-db`). Restore: `gunzip -c dump.sql.gz | docker exec -i cdmc-db psql -U cdmc cdmc`.
 
 ---
 
@@ -94,8 +55,8 @@ Agregar a `docs/SOP.md`: comando de restore (`gunzip -c dump.sql.gz | docker exe
 
 - [x] SSH + snapshot de rollback
 - [x] Firewall activo y sincronizado (22/80/443)
-- [ ] Patrón de proxy compartido confirmado + Caddyfile respaldado
+- [x] Patrón de proxy compartido confirmado + Caddyfile respaldado
 - [x] `cdmc.sbflows.com` resolviendo a la IP (staging) — creado por API
-- [ ] rclone + B2 + script de backup + cron listos (primer run se valida en Fase 1)
+- [x] rclone + B2 + script de backup + cron listos (primer run se valida en Fase 1)
 
-**Gate que depende de Franco:** cuenta Backblaze B2 (Task 4.1). *(El DNS ya se resolvió por API.)*
+**FASE 0 COMPLETA.** Sin gates pendientes. Único ítem diferido: primer backup real + verificación de restore (Fase 1, requiere `cdmc-db`).
