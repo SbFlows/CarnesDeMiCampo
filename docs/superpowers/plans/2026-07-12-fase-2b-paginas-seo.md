@@ -366,12 +366,14 @@ Marcar Fase 2B completa en PENDIENTES + memory.
 
 ## Criterio de cierre de Fase 2B
 
-- [ ] `/productos` con filtros por categoría, sin precios ni sort por precio
-- [ ] `/producto/[slug]` con CowDiagram (corte resaltado por `cutId`), botón Consultar→wa.me, relacionados, `generateMetadata`
-- [ ] `/sucursales/[slug]` con mapa, botones (Cómo llegar/WhatsApp/Llamar), JSON-LD `GroceryStore`, coords de DB (sin fallback inconsistente)
-- [ ] `Organization` JSON-LD sitewide, `sitemap.xml` con home + 6 sucursales + productos, `robots` por entorno
-- [ ] Todas las rutas 200 (se acabaron los 404 del home)
-- [ ] `npm test` verde (17 tests)
-- [ ] n8n intacto tras el redeploy
+- [x] `/productos` con filtros por categoría, sin precios ni sort por precio
+- [x] `/producto/[slug]` con CowDiagram (corte resaltado por `cutId`), botón Consultar→wa.me, relacionados, `generateMetadata`
+- [x] `/sucursales/[slug]` con mapa, botones (Cómo llegar/WhatsApp/Llamar), JSON-LD `GroceryStore`, coords de DB
+- [x] `Organization` JSON-LD sitewide, `sitemap.xml` (22 URLs: home + /productos + 6 sucursales + 14 productos), `robots` por entorno
+- [x] Todas las rutas 200 (se acabaron los 404)
+- [x] `npm test` verde (17 tests)
+- [x] n8n intacto tras el redeploy
+
+**FASE 2B COMPLETA (2026-07-12) → FASE 2 (sitio público) COMPLETA.** Todo el sitio público vivo en cdmc.sbflows.com. Nota go-live (Fase 5): las vars `NEXT_PUBLIC_SITE_URL` y `NEXT_PUBLIC_ENV=production` se hornean en BUILD — hay que pasarlas como build args con el dominio real antes de publicar.
 
 **Cierra la Fase 2 (sitio público).** Sigue: **Fase 3** (panel admin).
