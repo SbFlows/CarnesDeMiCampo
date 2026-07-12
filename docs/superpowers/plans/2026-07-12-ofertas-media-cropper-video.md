@@ -217,4 +217,6 @@ ssh ... 'cd /opt/cdmc-src && git pull && docker compose -f docker-compose.prod.y
 - [x] Migración aplicada en staging; ffmpeg en el contenedor; n8n intacto
 - [x] `npm test` verde (23 tests)
 
-**COMPLETO (2026-07-12).** Dos bugs solo-en-prod detectados y corregidos: (1) permiso de escritura del volumen (chown 999:999, ya de antes); (2) el route `/uploads` servía video como `application/octet-stream` → fix: content-type `video/mp4|webm` + range requests (206) para reproducir inline (iOS).
+**COMPLETO (2026-07-12).** Bugs solo-en-prod detectados y corregidos: (1) permiso de escritura del volumen (chown 999:999); (2) el route `/uploads` servía video como `application/octet-stream` → content-type `video/mp4|webm` + range requests (206) para iOS; (3) **publicar daba error de servidor** (`Body exceeded 1 MB limit`, digest E394) → Server Actions tienen límite 1 MB por defecto; subido a 60 MB en `next.config.ts` (`experimental.serverActions.bodySizeLimit`).
+
+**Follow-up (mismo día):** feedback del cliente — el cropper no dejaba alejar (minZoom 1). Agregado zoom-out (`minZoom 0.4`, `restrictPosition false`, `objectFit contain`) + `guardarImagenRecortada` reescrito para componer sobre fondo difuminado (letterbox estilo historia IG, honra WYSIWYG) — verificado en prod (crop fuera de la imagen → 1080×1920 sin throw). Cards del carrusel agrandadas. 25 tests.
