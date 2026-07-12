@@ -210,9 +210,11 @@ ssh ... 'cd /opt/cdmc-src && git pull && docker compose -f docker-compose.prod.y
 
 ## Criterio de cierre
 
-- [ ] X quita el archivo del picker
-- [ ] Cropper 9:16 (drag+zoom) para imágenes → recorte con sharp, webp ≤200KB, sin deformar
-- [ ] Video mp4/webm → ffmpeg normaliza a 1080×1920 + comprime + poster; se ve en loop muteado 9:16
-- [ ] Carrusel público y preview admin renderizan imagen o video según `tipo`
-- [ ] Migración aplicada en staging; ffmpeg en el contenedor; n8n intacto
-- [ ] `npm test` verde
+- [x] X quita el archivo del picker
+- [x] Cropper 9:16 (drag+zoom) para imágenes → recorte con sharp, webp ≤200KB, sin deformar
+- [x] Video mp4/webm → ffmpeg 5.1.9 normaliza a 1080×1920 + comprime + poster; loop muteado 9:16
+- [x] Carrusel público y preview admin renderizan imagen o video según `tipo`
+- [x] Migración aplicada en staging; ffmpeg en el contenedor; n8n intacto
+- [x] `npm test` verde (23 tests)
+
+**COMPLETO (2026-07-12).** Dos bugs solo-en-prod detectados y corregidos: (1) permiso de escritura del volumen (chown 999:999, ya de antes); (2) el route `/uploads` servía video como `application/octet-stream` → fix: content-type `video/mp4|webm` + range requests (206) para reproducir inline (iOS).
