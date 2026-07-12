@@ -356,12 +356,14 @@ Login en `https://cdmc.sbflows.com/admin/login` con el admin de staging → subi
 
 ## Criterio de cierre de Fase 3A
 
-- [ ] `/admin` protegido (redirect a login sin sesión); login/logout funcionan
-- [ ] Pipeline sharp: imagen subida queda WebP ≤200KB, máx 1080px, servida por `/uploads/...`
-- [ ] ABM ofertas completo: alta (imagen 9:16 + vigencia default +7d + destacada), reordenar drag&drop con preview, borrar, destacar
-- [ ] Settings del carrusel (título/subtítulo/autoplay) reflejados en la home
-- [ ] Cambios del admin visibles de inmediato en el sitio público (force-dynamic)
-- [ ] Uploads persisten en el volumen tras redeploy; n8n intacto
-- [ ] `npm test` verde
+- [x] `/admin` protegido (redirect a login sin sesión); login/logout funcionan (verificado staging)
+- [x] Pipeline sharp: WebP ≤200KB, máx 1080px, servida por `/uploads/...` (verificado en contenedor de prod)
+- [x] ABM ofertas completo: alta (imagen 9:16 + vigencia default +7d + destacada), reordenar drag&drop con preview, borrar, destacar
+- [x] Settings del carrusel (título/subtítulo/autoplay) reflejados en la home
+- [x] Cambios del admin visibles de inmediato en el sitio público (force-dynamic)
+- [x] Uploads persisten en el volumen; n8n intacto. **FIX aplicado:** `chown 999:999 /opt/cdmc/uploads` (el contenedor no-root no podía escribir el bind mount — ver SOP).
+- [x] `npm test` verde (21 tests)
+
+**FASE 3A COMPLETA (2026-07-12).** Panel de ofertas operativo en cdmc.sbflows.com/admin. **Gotcha de deploy documentado:** el dir de uploads del host debe ser chown 999:999.
 
 **Sigue Fase 3B:** ABM de productos/categorías, edición de sucursales/horarios, bloques de "Nosotros".
