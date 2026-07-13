@@ -382,8 +382,10 @@ ssh ... 'cd /opt/cdmc-src && git pull && docker compose -f docker-compose.prod.y
 ---
 
 ## Criterio de cierre
-- [ ] `grupos_oferta` + `ofertas.grupo_id` migrados
-- [ ] Landing: una sub-sección por grupo vigente, con countdown en vivo (formato adaptativo) que oculta el grupo al llegar a 0
-- [ ] Admin: CRUD de grupos (borrado en cascada de placas) + el form de oferta elige grupo
-- [ ] `npm test` verde (countdown + queries)
-- [ ] n8n intacto
+- [x] `grupos_oferta` + `ofertas.grupo_id` migrados (0003) + `vigente_hasta` nullable (0004)
+- [x] Landing: una sub-sección por grupo vigente, con countdown en vivo (formato adaptativo) que oculta el grupo al llegar a 0
+- [x] Admin: CRUD de grupos (borrado en cascada de placas) + el form de oferta elige grupo
+- [x] `npm test` verde (34)
+- [x] n8n intacto
+
+**COMPLETO (2026-07-12).** Vivo en cdmc.sbflows.com con datos de demo (2 grupos + 4 placas). Bug propio del plan corregido en ejecución: checkbox `activo` (`formData.has`); y `ofertas.vigente_hasta` pasó a nullable (la vigencia la manda el grupo).
