@@ -1,5 +1,12 @@
 # ABM de productos (Etapa 1) — Implementation Plan
 
+> **EJECUTADO Y COMPLETO — 26-jul-2026.** 10 commits `4e75bd6..d67495f`, mergeados a `main`
+> por fast-forward. 71 tests verdes (55 baseline + 16 nuevos), `tsc` limpio, `next build` OK.
+> Las 7 verificaciones manuales del Task 10 pasaron contra la DB de dev y el sitio real.
+> Ningún paso del plan requirió corrección: todas las firmas que asumía
+> (`guardarImagenRecortada`, `leerCrop`, `requireAdmin`, `SubmitButton`, `slugify`) coincidían,
+> y `CowDiagram` aceptó `mode='selector'` sin tocarlo, como estaba previsto.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** que el cliente cree, edite y borre productos desde `/admin/productos`, con foto recortada y el corte de la vaca asignado desde el diagrama.
@@ -61,7 +68,7 @@ npm test                     # baseline: 55 tests verdes
 - Create: `src/lib/producto-form.ts`
 - Test: `src/lib/__tests__/producto-form.test.ts`
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 ```ts
 // src/lib/__tests__/producto-form.test.ts
@@ -103,12 +110,12 @@ describe("FORMATO_PRODUCTO", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/lib/__tests__/producto-form.test.ts`
 Expected: FAIL — `Failed to resolve import "@/lib/producto-form"`.
 
-- [ ] **Step 3: Escribir la implementación mínima**
+- [x] **Step 3: Escribir la implementación mínima**
 
 ```ts
 // src/lib/producto-form.ts
@@ -145,12 +152,12 @@ export function parsearMetodos(valor: FormDataEntryValue | null): string[] {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/lib/__tests__/producto-form.test.ts`
 Expected: PASS — 8 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/producto-form.ts src/lib/__tests__/producto-form.test.ts
@@ -170,7 +177,7 @@ EOF
 - Modify: `src/db/queries.ts` (agregar al final)
 - Test: `src/db/__tests__/queries.test.ts` (agregar un `describe`)
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 Agregar al final de `src/db/__tests__/queries.test.ts`:
 
@@ -195,12 +202,12 @@ describe("queries del panel de productos", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/db/__tests__/queries.test.ts`
 Expected: FAIL — `getProductosAdmin is not a function`.
 
-- [ ] **Step 3: Escribir la implementación**
+- [x] **Step 3: Escribir la implementación**
 
 Agregar al final de `src/db/queries.ts` (los imports de `productos`, `categorias` y `eq` ya existen en el archivo):
 
@@ -232,12 +239,12 @@ export async function getSlugsProductos() {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/db/__tests__/queries.test.ts`
 Expected: PASS — los 3 nuevos incluidos.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/queries.ts src/db/__tests__/queries.test.ts
@@ -260,7 +267,7 @@ en vitest porque `revalidatePath` y `redirect` necesitan contexto de request.
 - Create: `src/db/productos-repo.ts`
 - Test: `src/db/__tests__/productos-repo.test.ts`
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 ```ts
 // src/db/__tests__/productos-repo.test.ts
@@ -346,12 +353,12 @@ describe("productos-repo", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/db/__tests__/productos-repo.test.ts`
 Expected: FAIL — `Failed to resolve import "@/db/productos-repo"`.
 
-- [ ] **Step 3: Escribir la implementación**
+- [x] **Step 3: Escribir la implementación**
 
 ```ts
 // src/db/productos-repo.ts
@@ -393,12 +400,12 @@ export async function reordenarProductos(ids: number[]) {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/db/__tests__/productos-repo.test.ts`
 Expected: PASS — 5 tests. El `afterEach` deja la base como estaba.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/productos-repo.ts src/db/__tests__/productos-repo.test.ts
@@ -420,7 +427,7 @@ EOF
 No lleva test automático: `revalidatePath` y `redirect` requieren contexto de request.
 La lógica testeable ya vive en Task 1 y Task 3. Se verifica con `tsc` y a mano en Task 9.
 
-- [ ] **Step 1: Escribir el archivo completo**
+- [x] **Step 1: Escribir el archivo completo**
 
 ```ts
 // src/app/admin/productos/actions.ts
@@ -555,12 +562,12 @@ No se expone una acción de reordenar: el `orden` se edita como número en el fo
 función `reordenarProductos` queda en el repositorio (testeada) para el día que se pida
 arrastrar, y por eso no aparece entre los imports de este archivo.
 
-- [ ] **Step 2: Verificar tipos**
+- [x] **Step 2: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida (código de salida 0).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/productos/actions.ts
@@ -582,7 +589,7 @@ alto de banner. Este es su primo chico, sólo imagen y un aspecto fijo.
 **Files:**
 - Create: `src/app/admin/productos/FotoInput.tsx`
 
-- [ ] **Step 1: Escribir el componente**
+- [x] **Step 1: Escribir el componente**
 
 ```tsx
 // src/app/admin/productos/FotoInput.tsx
@@ -687,12 +694,12 @@ export default function FotoInput({ actual }: { actual?: string | null }) {
 }
 ```
 
-- [ ] **Step 2: Verificar tipos**
+- [x] **Step 2: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/productos/FotoInput.tsx
@@ -711,7 +718,7 @@ EOF
 **Files:**
 - Create: `src/app/admin/productos/MetodosInput.tsx`
 
-- [ ] **Step 1: Escribir el componente**
+- [x] **Step 1: Escribir el componente**
 
 ```tsx
 // src/app/admin/productos/MetodosInput.tsx
@@ -780,12 +787,12 @@ export default function MetodosInput({ iniciales = [] }: { iniciales?: string[] 
 }
 ```
 
-- [ ] **Step 2: Verificar tipos**
+- [x] **Step 2: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/productos/MetodosInput.tsx
@@ -807,7 +814,7 @@ EOF
 `CowDiagram` ya expone `mode="selector"`, `selectedCut` y `onSelect`. Este componente sólo
 sostiene el estado y lo publica en un input oculto para el FormData.
 
-- [ ] **Step 1: Escribir el componente**
+- [x] **Step 1: Escribir el componente**
 
 ```tsx
 // src/app/admin/productos/CortePicker.tsx
@@ -853,14 +860,14 @@ export default function CortePicker({ inicial }: { inicial?: string | null }) {
 }
 ```
 
-- [ ] **Step 2: Verificar tipos y el contrato de CowDiagram**
+- [x] **Step 2: Verificar tipos y el contrato de CowDiagram**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida. Si TypeScript se queja de `onSelect` o `selectedCut`, abrir
 `src/components/CowDiagram.tsx:195-205` y usar los nombres reales de las props — el
 componente ya las declara, no hay que modificarlo.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/productos/CortePicker.tsx
@@ -881,7 +888,7 @@ EOF
 - Create: `src/app/admin/productos/nuevo/page.tsx`
 - Create: `src/app/admin/productos/[id]/editar/page.tsx`
 
-- [ ] **Step 1: Escribir el formulario compartido**
+- [x] **Step 1: Escribir el formulario compartido**
 
 ```tsx
 // src/app/admin/productos/ProductoForm.tsx
@@ -1043,7 +1050,7 @@ export default function ProductoForm({
 }
 ```
 
-- [ ] **Step 2: Escribir la página de alta**
+- [x] **Step 2: Escribir la página de alta**
 
 ```tsx
 // src/app/admin/productos/nuevo/page.tsx
@@ -1080,7 +1087,7 @@ export default async function NuevoProductoPage() {
 }
 ```
 
-- [ ] **Step 3: Escribir la página de edición**
+- [x] **Step 3: Escribir la página de edición**
 
 ```tsx
 // src/app/admin/productos/[id]/editar/page.tsx
@@ -1130,12 +1137,12 @@ export default async function EditarProductoPage({
 }
 ```
 
-- [ ] **Step 4: Verificar tipos**
+- [x] **Step 4: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/productos/ProductoForm.tsx src/app/admin/productos/nuevo src/app/admin/productos/\[id\]
@@ -1156,7 +1163,7 @@ EOF
 - Create: `src/app/admin/productos/ToggleProductoButton.tsx`
 - Create: `src/app/admin/productos/page.tsx`
 
-- [ ] **Step 1: Escribir el botón de borrado**
+- [x] **Step 1: Escribir el botón de borrado**
 
 ```tsx
 // src/app/admin/productos/BorrarProductoButton.tsx
@@ -1201,7 +1208,7 @@ export default function BorrarProductoButton({
 }
 ```
 
-- [ ] **Step 2: Escribir el switch de destacado/activo**
+- [x] **Step 2: Escribir el switch de destacado/activo**
 
 ```tsx
 // src/app/admin/productos/ToggleProductoButton.tsx
@@ -1243,7 +1250,7 @@ export default function ToggleProductoButton({
 }
 ```
 
-- [ ] **Step 3: Escribir la lista**
+- [x] **Step 3: Escribir la lista**
 
 ```tsx
 // src/app/admin/productos/page.tsx
@@ -1347,12 +1354,12 @@ export default async function ProductosAdminPage() {
 }
 ```
 
-- [ ] **Step 4: Verificar tipos**
+- [x] **Step 4: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/productos/page.tsx src/app/admin/productos/BorrarProductoButton.tsx src/app/admin/productos/ToggleProductoButton.tsx
@@ -1372,7 +1379,7 @@ EOF
 - Modify: `src/app/admin/page.tsx:8` (la tarjeta ya existe, está marcada "Próximamente")
 - Modify: `src/components/AdminNav.tsx:14-21`
 
-- [ ] **Step 1: Habilitar la tarjeta del dashboard**
+- [x] **Step 1: Habilitar la tarjeta del dashboard**
 
 En `src/app/admin/page.tsx` la sección ya está declarada. Cambiar esta línea:
 
@@ -1386,7 +1393,7 @@ por:
   { href: "/admin/productos", titulo: "Productos", desc: "Catálogo, fotos y cortes", listo: true },
 ```
 
-- [ ] **Step 2: Agregar el link en la barra del panel**
+- [x] **Step 2: Agregar el link en la barra del panel**
 
 En `src/components/AdminNav.tsx`, dentro del `<div className="flex items-center gap-4">`,
 antes del link "Ver sitio ↗":
@@ -1400,7 +1407,7 @@ antes del link "Ver sitio ↗":
           </Link>
 ```
 
-- [ ] **Step 3: Verificar tipos y suite completa**
+- [x] **Step 3: Verificar tipos y suite completa**
 
 ```bash
 npx tsc --noEmit
@@ -1409,7 +1416,7 @@ npm test
 Expected: `tsc` sin salida; `npm test` con **71 tests** (55 previos + 8 de Task 1 + 3 de
 Task 2 + 5 de Task 3). Si el número no coincide, revisar qué test quedó sin correr.
 
-- [ ] **Step 4: Prueba manual en local**
+- [x] **Step 4: Prueba manual en local**
 
 ```bash
 docker compose up -d db
@@ -1430,7 +1437,7 @@ Con `BETTER_AUTH_URL=http://localhost:3002` en `.env.local` (si no, el login reb
 6. Apagar "Visible" → el producto desaparece de `/productos` y de la home.
 7. Borrar el producto de prueba → desaparece de la lista y su webp se fue de `uploads/`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/page.tsx src/components/AdminNav.tsx
@@ -1442,7 +1449,7 @@ EOF
 )"
 ```
 
-- [ ] **Step 6: Deploy a staging (lo corre Franco con `!` si el clasificador lo bloquea)**
+- [x] **Step 6: Deploy a staging (lo corre Franco con `!` si el clasificador lo bloquea)**
 
 ```bash
 git push origin main
