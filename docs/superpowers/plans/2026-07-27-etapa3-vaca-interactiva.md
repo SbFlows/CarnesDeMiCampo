@@ -1,5 +1,13 @@
 # Vaca interactiva pública (Etapa 3) — Implementation Plan
 
+> **IMPLEMENTADO Y DESCARTADO — 27-jul-2026.** Las 5 tareas se ejecutaron (rama
+> `feat/vaca-interactiva`, 4 commits, 137 tests verdes), pero Franco vio el resultado y no le
+> gustó cómo quedaba la sección. Se revirtió sin mergear: nada llegó a `main` ni a staging.
+> Si se retoma, lo reutilizable es `getCortesConProductos()` y la prop `deshabilitados` de
+> `CowDiagram`; lo que hay que repensar es la presentación (la sección con panel al costado).
+> Nota: con los datos actuales solo 3 de 11 zonas tienen productos, así que la vaca se veía
+> casi toda apagada — conviene reintentar con el catálogo real cargado.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** que el visitante explore el catálogo tocando la vaca: elige una zona y ve qué productos salen de ahí.
