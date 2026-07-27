@@ -1,5 +1,14 @@
 # Editor de cortes (Etapa 2) — Implementation Plan
 
+> **EJECUTADO Y COMPLETO — 26-jul-2026.** 14 commits `f53c783..5c1d629` en la rama
+> `feat/editor-cortes`. 128 tests verdes, `tsc` limpio, `next build` OK.
+> Ejecutado con subagentes (un implementador por tarea + revisión de spec y de calidad).
+> Las revisiones encontraron tres cosas que el plan no anticipaba: cuatro agujeros en
+> `validarPath` (comandos relativos en minúscula que evadían el chequeo de límites,
+> subpaths múltiples, largo sin tope, cantidad impar de coordenadas), dos bugs de
+> usabilidad en el editor (el resaltado saltaba de punto al insertar, y el arrastre no
+> era deshacible) y el snapshot 0007 que faltaba. Todo corregido en la rama.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** que el cliente defina sus propios cortes dibujándolos sobre la vaca desde `/admin/cortes`, en lugar de tenerlos escritos a mano en el código.
@@ -72,7 +81,7 @@ git checkout -b feat/editor-cortes
 - Create: `src/lib/cortes.ts`
 - Test: `src/lib/__tests__/cortes.test.ts`
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 ```ts
 // src/lib/__tests__/cortes.test.ts
@@ -217,12 +226,12 @@ describe("LIENZO", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/lib/__tests__/cortes.test.ts`
 Expected: FAIL — `Failed to resolve import "@/lib/cortes"`.
 
-- [ ] **Step 3: Escribir la implementación**
+- [x] **Step 3: Escribir la implementación**
 
 ```ts
 // src/lib/cortes.ts
@@ -308,12 +317,12 @@ export function puntoMedio(a: Punto, b: Punto): Punto {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/lib/__tests__/cortes.test.ts`
 Expected: PASS — 23 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/lib/cortes.ts src/lib/__tests__/cortes.test.ts
@@ -334,7 +343,7 @@ EOF
 - Create: `drizzle/0007_cortes.sql`
 - Modify: `drizzle/meta/_journal.json`
 
-- [ ] **Step 1: Agregar la tabla al schema**
+- [x] **Step 1: Agregar la tabla al schema**
 
 En `src/db/schema.ts`, **antes** de `export const productos` (la FK necesita que `cortes` ya exista):
 
@@ -358,7 +367,7 @@ Y dentro de `productos`, debajo de `cutId`:
   corteId: integer("corte_id").references(() => cortes.id, { onDelete: "set null" }),
 ```
 
-- [ ] **Step 2: Escribir la migración a mano**
+- [x] **Step 2: Escribir la migración a mano**
 
 `drizzle-kit generate` no sabe de la semilla ni del backfill, así que el `.sql` se escribe
 completo. Crear `drizzle/0007_cortes.sql`:
@@ -394,7 +403,7 @@ INSERT INTO "cortes" ("slug","nombre","path","descripcion","orden") VALUES
 UPDATE "productos" p SET "corte_id" = c."id" FROM "cortes" c WHERE p."cut_id" = c."slug";
 ```
 
-- [ ] **Step 3: Registrar la migración en el journal**
+- [x] **Step 3: Registrar la migración en el journal**
 
 En `drizzle/meta/_journal.json`, agregar al final del array `entries` (después de la entrada
 `0006_banner_alto`), respetando la coma del elemento anterior:
@@ -409,7 +418,7 @@ En `drizzle/meta/_journal.json`, agregar al final del array `entries` (después 
     }
 ```
 
-- [ ] **Step 4: Aplicar en local y verificar**
+- [x] **Step 4: Aplicar en local y verificar**
 
 ```bash
 npx drizzle-kit migrate
@@ -420,12 +429,12 @@ docker compose exec -T db psql -U cdmc -d cdmc -c "select nombre, cut_id, corte_
 Expected: 10 filas en `cortes` (cogote … cuadril), y los 4 productos que tenían `cut_id`
 ahora con `corte_id` cargado y coherente.
 
-- [ ] **Step 5: Verificar tipos**
+- [x] **Step 5: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/db/schema.ts drizzle/0007_cortes.sql drizzle/meta/_journal.json
@@ -445,7 +454,7 @@ EOF
 - Modify: `src/db/queries.ts` (agregar al final)
 - Test: `src/db/__tests__/queries.test.ts` (agregar un `describe`)
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 Agregar al final de `src/db/__tests__/queries.test.ts`:
 
@@ -479,12 +488,12 @@ describe("queries de cortes", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/db/__tests__/queries.test.ts`
 Expected: FAIL — `getCortes is not a function`.
 
-- [ ] **Step 3: Escribir la implementación**
+- [x] **Step 3: Escribir la implementación**
 
 Agregar al final de `src/db/queries.ts`. `cortes` hay que sumarlo al import de `./schema`
 (la línea 2 del archivo) y `count` al import de `drizzle-orm` (línea 3):
@@ -520,12 +529,12 @@ export async function contarProductosDeCorte(id: number) {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/db/__tests__/queries.test.ts`
 Expected: PASS — los 5 nuevos incluidos.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/queries.ts src/db/__tests__/queries.test.ts
@@ -545,7 +554,7 @@ EOF
 - Create: `src/db/cortes-repo.ts`
 - Test: `src/db/__tests__/cortes-repo.test.ts`
 
-- [ ] **Step 1: Escribir el test que falla**
+- [x] **Step 1: Escribir el test que falla**
 
 ```ts
 // src/db/__tests__/cortes-repo.test.ts
@@ -636,12 +645,12 @@ describe("cortes-repo", () => {
 });
 ```
 
-- [ ] **Step 2: Correr el test y verificar que falla**
+- [x] **Step 2: Correr el test y verificar que falla**
 
 Run: `npx vitest run src/db/__tests__/cortes-repo.test.ts`
 Expected: FAIL — `Failed to resolve import "@/db/cortes-repo"`.
 
-- [ ] **Step 3: Escribir la implementación**
+- [x] **Step 3: Escribir la implementación**
 
 ```ts
 // src/db/cortes-repo.ts
@@ -684,12 +693,12 @@ export async function reordenarCortes(ids: number[]) {
 }
 ```
 
-- [ ] **Step 4: Correr el test y verificar que pasa**
+- [x] **Step 4: Correr el test y verificar que pasa**
 
 Run: `npx vitest run src/db/__tests__/cortes-repo.test.ts`
 Expected: PASS — 5 tests. El `afterEach` deja la base como estaba (los 10 sembrados intactos).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/db/cortes-repo.ts src/db/__tests__/cortes-repo.test.ts
@@ -713,7 +722,7 @@ autorizada ahora es la semilla de la migración 0007.
 - Modify: `src/app/(site)/producto/[slug]/page.tsx`
 - Modify: `src/app/admin/productos/CortePicker.tsx`
 
-- [ ] **Step 1: Cambiar el contrato del componente**
+- [x] **Step 1: Cambiar el contrato del componente**
 
 En `src/components/CowDiagram.tsx`:
 
@@ -766,7 +775,7 @@ export default function CowDiagram({
    - `const cut = cuts.find(...)` en el bloque del label connector (línea ~290)
    - las dos `cuts.find(c => c.id === selectedCut)` / `=== hovered` del final (líneas ~343 y ~353)
 
-- [ ] **Step 2: Pasar las regiones desde la ficha pública**
+- [x] **Step 2: Pasar las regiones desde la ficha pública**
 
 En `src/app/(site)/producto/[slug]/page.tsx`:
 
@@ -791,7 +800,7 @@ Y cambiar la línea del componente (hoy `CowDiagram.tsx` se invoca en la 48):
 
 (el `activeCut` sigue siendo el slug — se reconecta a `corteId` en la Task 10).
 
-- [ ] **Step 3: Pasar las regiones desde el selector del panel**
+- [x] **Step 3: Pasar las regiones desde el selector del panel**
 
 Reescribir `src/app/admin/productos/CortePicker.tsx` completo:
 
@@ -856,7 +865,7 @@ export default function CortePicker({
 }
 ```
 
-- [ ] **Step 4: Enganchar el formulario de productos**
+- [x] **Step 4: Enganchar el formulario de productos**
 
 En `src/app/admin/productos/ProductoForm.tsx`:
 
@@ -887,7 +896,7 @@ cargar los cortes y pasarlos (agregar `getCortesActivos` al import de `@/db/quer
 
 y en el JSX del formulario agregar `regiones={regiones}` junto a las props que ya tiene.
 
-- [ ] **Step 5: Verificar tipos y tests**
+- [x] **Step 5: Verificar tipos y tests**
 
 ```bash
 npx tsc --noEmit
@@ -895,7 +904,7 @@ npm test
 ```
 Expected: `tsc` sin salida; tests igual que antes (ninguno tocaba `cuts`).
 
-- [ ] **Step 6: Verificar a ojo que el sitio no cambió**
+- [x] **Step 6: Verificar a ojo que el sitio no cambió**
 
 ```bash
 docker compose up -d db && npm run dev -- -p 3002
@@ -903,7 +912,7 @@ docker compose up -d db && npm run dev -- -p 3002
 Abrir `http://localhost:3002/producto/asado-de-tira`: la vaca tiene que verse **igual que
 antes**, con la zona del asado resaltada. Si aparece vacía, la semilla de la 0007 no corrió.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/components/CowDiagram.tsx "src/app/(site)/producto/[slug]/page.tsx" src/app/admin/productos/CortePicker.tsx src/app/admin/productos/ProductoForm.tsx src/app/admin/productos/nuevo/page.tsx "src/app/admin/productos/[id]/editar/page.tsx"
@@ -925,7 +934,7 @@ EOF
 No lleva test automático: `revalidatePath` y `redirect` necesitan contexto de request. Lo
 testeable (validación del path, slug único) ya está cubierto por las Tasks 1 y 4.
 
-- [ ] **Step 1: Escribir el archivo completo**
+- [x] **Step 1: Escribir el archivo completo**
 
 ```ts
 // src/app/admin/cortes/actions.ts
@@ -1023,12 +1032,12 @@ export async function toggleCorteActivoAction(id: number, valor: boolean) {
 }
 ```
 
-- [ ] **Step 2: Verificar tipos**
+- [x] **Step 2: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/cortes/actions.ts
@@ -1052,7 +1061,7 @@ pantalla a coordenadas del lienzo.
 **Files:**
 - Create: `src/app/admin/cortes/EditorCortes.tsx`
 
-- [ ] **Step 1: Escribir el componente**
+- [x] **Step 1: Escribir el componente**
 
 ```tsx
 // src/app/admin/cortes/EditorCortes.tsx
@@ -1335,13 +1344,13 @@ export default function EditorCortes({
 }
 ```
 
-- [ ] **Step 2: Verificar tipos**
+- [x] **Step 2: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida. Si se queja de `cowOutline`, confirmá que `CowDiagram.tsx` lo siga
 exportando (`export const cowOutline`) — la Task 5 borra `cuts`, no `cowOutline`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/app/admin/cortes/EditorCortes.tsx
@@ -1362,7 +1371,7 @@ EOF
 - Create: `src/app/admin/cortes/nuevo/page.tsx`
 - Create: `src/app/admin/cortes/[id]/editar/page.tsx`
 
-- [ ] **Step 1: Escribir el formulario compartido**
+- [x] **Step 1: Escribir el formulario compartido**
 
 ```tsx
 // src/app/admin/cortes/CorteForm.tsx
@@ -1452,7 +1461,7 @@ export default function CorteForm({
 }
 ```
 
-- [ ] **Step 2: Escribir la página de alta**
+- [x] **Step 2: Escribir la página de alta**
 
 ```tsx
 // src/app/admin/cortes/nuevo/page.tsx
@@ -1490,7 +1499,7 @@ export default async function NuevoCortePage() {
 }
 ```
 
-- [ ] **Step 3: Escribir la página de edición**
+- [x] **Step 3: Escribir la página de edición**
 
 ```tsx
 // src/app/admin/cortes/[id]/editar/page.tsx
@@ -1540,12 +1549,12 @@ export default async function EditarCortePage({ params }: { params: Promise<{ id
 }
 ```
 
-- [ ] **Step 4: Verificar tipos**
+- [x] **Step 4: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/cortes/CorteForm.tsx src/app/admin/cortes/nuevo "src/app/admin/cortes/[id]"
@@ -1567,7 +1576,7 @@ EOF
 - Create: `src/app/admin/cortes/BorrarCorteButton.tsx`
 - Create: `src/app/admin/cortes/page.tsx`
 
-- [ ] **Step 1: Miniatura del corte**
+- [x] **Step 1: Miniatura del corte**
 
 ```tsx
 // src/app/admin/cortes/MiniCorte.tsx
@@ -1589,7 +1598,7 @@ export default function MiniCorte({ path }: { path: string }) {
 }
 ```
 
-- [ ] **Step 2: Switch de activo**
+- [x] **Step 2: Switch de activo**
 
 ```tsx
 // src/app/admin/cortes/ToggleCorteButton.tsx
@@ -1631,7 +1640,7 @@ export default function ToggleCorteButton({
 }
 ```
 
-- [ ] **Step 3: Borrar avisando el impacto**
+- [x] **Step 3: Borrar avisando el impacto**
 
 ```tsx
 // src/app/admin/cortes/BorrarCorteButton.tsx
@@ -1685,7 +1694,7 @@ export default function BorrarCorteButton({
 }
 ```
 
-- [ ] **Step 4: La lista**
+- [x] **Step 4: La lista**
 
 ```tsx
 // src/app/admin/cortes/page.tsx
@@ -1780,12 +1789,12 @@ export default async function CortesAdminPage() {
 }
 ```
 
-- [ ] **Step 5: Verificar tipos**
+- [x] **Step 5: Verificar tipos**
 
 Run: `npx tsc --noEmit`
 Expected: sin salida.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app/admin/cortes/page.tsx src/app/admin/cortes/MiniCorte.tsx src/app/admin/cortes/ToggleCorteButton.tsx src/app/admin/cortes/BorrarCorteButton.tsx
@@ -1810,7 +1819,7 @@ Hasta acá el panel de productos sigue guardando el slug en `cut_id`. Se pasa a 
 - Modify: `src/db/queries.ts`
 - Modify: `src/app/(site)/producto/[slug]/page.tsx`
 
-- [ ] **Step 1: Guardar la FK en las actions**
+- [x] **Step 1: Guardar la FK en las actions**
 
 En `src/app/admin/productos/actions.ts`:
 
@@ -1852,7 +1861,7 @@ Y en las dos actions que la llaman, agregar el `await`:
 
 (está en `crearProductoAction` y en `actualizarProductoAction`).
 
-- [ ] **Step 2: El formulario manda el slug del corte elegido**
+- [x] **Step 2: El formulario manda el slug del corte elegido**
 
 En `src/app/admin/productos/ProductoForm.tsx`, el `CortePicker` tiene que arrancar con el slug
 del corte actual, no con `cutId`. Cambiar la prop `producto` para que reciba también el slug:
@@ -1880,7 +1889,7 @@ y pasar `corteSlugInicial={corteActual?.slug ?? null}` al `ProductoForm`.
 
 En `src/app/admin/productos/nuevo/page.tsx` no hace falta pasarla (queda `undefined`).
 
-- [ ] **Step 3: La lista muestra el nombre del corte**
+- [x] **Step 3: La lista muestra el nombre del corte**
 
 En `src/db/queries.ts`, dentro de `getProductosAdmin`, reemplazar `cutId: productos.cutId,` por
 el nombre del corte vía join (agregar el `leftJoin` debajo del de categorías):
@@ -1915,7 +1924,7 @@ En `src/app/admin/productos/page.tsx`, la línea que hoy dice `{p.cutId ?? "sin 
 En `src/db/__tests__/queries.test.ts`, el test `getProductosAdmin incluye inactivos…` sigue
 valiendo tal cual (chequea `categoriaNombre`). No hace falta tocarlo.
 
-- [ ] **Step 4: La ficha pública resuelve el corte por FK**
+- [x] **Step 4: La ficha pública resuelve el corte por FK**
 
 En `src/app/(site)/producto/[slug]/page.tsx`, reemplazar el bloque del diagrama:
 
@@ -1942,7 +1951,7 @@ En `src/app/(site)/producto/[slug]/page.tsx`, reemplazar el bloque del diagrama:
   ) : null;
 ```
 
-- [ ] **Step 5: Verificar tipos y tests**
+- [x] **Step 5: Verificar tipos y tests**
 
 ```bash
 npx tsc --noEmit
@@ -1951,7 +1960,7 @@ npm test
 Expected: `tsc` sin salida; tests verdes. El test de `productos-repo` que usa `cutId: "vacio"`
 sigue pasando porque la columna `cut_id` todavía existe (se borra en la 0008).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/app/admin/productos src/db/queries.ts "src/app/(site)/producto/[slug]/page.tsx"
@@ -1971,7 +1980,7 @@ EOF
 - Modify: `src/app/admin/page.tsx`
 - Modify: `src/components/AdminNav.tsx`
 
-- [ ] **Step 1: Tarjeta en el dashboard**
+- [x] **Step 1: Tarjeta en el dashboard**
 
 En `src/app/admin/page.tsx`, agregar al array `secciones`, después de la de Productos:
 
@@ -1979,7 +1988,7 @@ En `src/app/admin/page.tsx`, agregar al array `secciones`, después de la de Pro
   { href: "/admin/cortes", titulo: "Cortes", desc: "Zonas de la vaca", listo: true },
 ```
 
-- [ ] **Step 2: Link en la barra del panel**
+- [x] **Step 2: Link en la barra del panel**
 
 En `src/components/AdminNav.tsx`, después del link "Productos":
 
@@ -1992,7 +2001,7 @@ En `src/components/AdminNav.tsx`, después del link "Productos":
           </Link>
 ```
 
-- [ ] **Step 3: Verificar tipos y suite completa**
+- [x] **Step 3: Verificar tipos y suite completa**
 
 ```bash
 npx tsc --noEmit
@@ -2003,7 +2012,7 @@ Expected: `tsc` sin salida; **111 tests** = 78 previos + 23 (Task 1) + 5 (Task 3
 Si el número no coincide, revisar qué archivo de test quedó sin correr.
 `npm run build` tiene que compilar sin errores y listar `/admin/cortes` entre las rutas.
 
-- [ ] **Step 4: Prueba manual en local**
+- [x] **Step 4: Prueba manual en local**
 
 ```bash
 docker compose up -d db
@@ -2034,7 +2043,7 @@ Con `BETTER_AUTH_URL=http://localhost:3002` en `.env.local`. Entrar a
    ```
    Tiene que fallar con el mensaje del validador, no guardarse.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/app/admin/page.tsx src/components/AdminNav.tsx
@@ -2046,7 +2055,7 @@ EOF
 )"
 ```
 
-- [ ] **Step 6: Deploy a staging**
+- [x] **Step 6: Deploy a staging**
 
 Esta etapa **sí lleva migración**, así que el deploy no es el redeploy común. Según el SOP, el
 clasificador de auto-mode veta el DDL remoto: **Franco corre estos comandos con `!`**.
