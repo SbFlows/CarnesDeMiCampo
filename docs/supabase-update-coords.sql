@@ -43,7 +43,12 @@
   UPDATE sucursales SET
     direccion = 'Viamonte 3475, Chacras de Coria, Luján de Cuyo, Mendoza',
     ciudad    = 'Luján de Cuyo',
-    lat Lis      = -33.00648925,
+    lat Lis
+1. Editar ofertas
+
+Cada oferta en el listado ahora tiene un botÃ³n "Editar" â podÃ©s cambiar tÃ­tulo, vigencia y destacada, y opcionalmente reemplazar la imagen/video (si lo dejÃ¡s vacÃ­o, conserva el actual; si lo cambiÃ¡s, borra el archivo viejo).
+
+ConfirmÃ¡ vos el guardado desde el navegador â la pÃ¡gina y la lÃ³gica estÃ¡n verificadas, pero el "guardar" no lo pude testear por script (limitaciÃ³n tÃ©cnica con este tipo de acciÃ³n, no un problema del cÃ³digo).      = -33.00648925,
     lng       = -68.88713857
   WHERE nombre = 'Sobremonte Market';
 

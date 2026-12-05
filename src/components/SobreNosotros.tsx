@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react'
+🔴 El bug de NEXT_PUBLIC_ENV (el que encontramos el 26-ago, sigue sin arreglar): tal como está armado el docker-compose.prod.yml, el día que quieran sacar el noindex, no va a funcionar — hay que arreglarlo antes de intentar el switch.import { useRef, useEffect } from 'react'
 import { motion, useScroll, useTransform, useMotionValue, useInView, animate } from 'motion/react'
 import logo from '../assets/logo-web_Mesa-de-trabajo-1-1024x983.png'
 
